@@ -1,0 +1,5 @@
+node_modules/
+# cópias feitas por copiar.js (a fonte está em src/)
+oraBase.js
+lerLocal.js
+util.js

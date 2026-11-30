@@ -5,5 +5,17 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
+    // Vínculo do WhatsApp: o app cria o código de 10 minutos; só o servidor (Admin) lê, usa e apaga
+    match /whatsappCodigos/{codigo} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'expira'])
+        && request.resource.data.uid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+    // Estes só o servidor (Admin) usa: ligação número → conta, mensagens já processadas e tentativas de vínculo
+    match /whatsappLinks/{id} { allow read, write: if false; }
+    match /whatsappMsgs/{id} { allow read, write: if false; }
+    match /whatsappTentativas/{id} { allow read, write: if false; }
   }
 }
