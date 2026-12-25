@@ -6,6 +6,7 @@ import Avatar from "./Avatar.jsx";
 import CampoSenha from "./CampoSenha.jsx";
 import ZerarInvestimentos from "./ZerarInvestimentos.jsx";
 import WhatsApp from "./WhatsApp.jsx";
+import Assistentes from "./Assistentes.jsx";
 
 const campo = "w-full rounded-xl border border-borda bg-[#141414] px-4 py-3 text-tinta";
 const erroSenha = {
@@ -124,6 +125,7 @@ export default function Perfil({ user, perfil }) {
         </section>
       )}
       <WhatsApp uid={uid} painel={painel} />
+      <Assistentes uid={uid} painel={painel} />
       <ZerarInvestimentos uid={uid} painel={painel} />
       <button onClick={() => signOut(auth)} className="btn-vidro w-full">Sair da conta</button>
     </div>

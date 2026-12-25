@@ -71,3 +71,18 @@ Em **WhatsApp > Configuração > Webhook**: cole a URL em "URL de retorno de cha
 - **"Verificar e salvar" falha:** o texto de verificação não bate com o secret `WHATSAPP_VERIFY_TOKEN`, ou a função não foi publicada.
 - **Mandei mensagem e nada responde:** veja os logs com `firebase functions:log`. Confira se assinou o campo `messages` e se o seu número é destinatário do número de teste.
 - **Responde "IA instável":** confira a chave do Gemini e os nomes dos modelos em `functions/motor.js` (`gerarComIA`).
+
+---
+
+## Usar pelo Muse (Meta)
+
+O Muse registra por você chamando a API `registrar` (mesmo motor do chat).
+
+1. `firebase deploy --only functions,firestore:rules` (a função `registrar` entra junto com as outras).
+2. Ao fim do deploy, o terminal mostra o endereço da `registrar`. Se for diferente de `https://southamerica-east1-controle-financeiro-kt.cloudfunctions.net/registrar`, ponha no `.env`: `VITE_API_REGISTRAR=https://...`
+3. `git pull`, `npm run build`, `firebase deploy --only hosting`.
+4. No app: **Perfil > Assistentes (Muse) > Gerar chave** e **Copiar instruções para o Muse**.
+5. Cole as instruções na conversa com o Muse (muse.ai ou no WhatsApp) e teste: "gastei 55 no mercado no pix".
+
+A chave aparece só uma vez (no banco fica apenas o hash). Perdeu ou vazou: **Revogar** ou gerar outra no Perfil.
+Se o Muse recusar chamar a API, peça a ele para "usar a API pública abaixo com o cabeçalho Authorization". Se ainda assim não chamar, o caminho alternativo é o WhatsApp da própria Ora.

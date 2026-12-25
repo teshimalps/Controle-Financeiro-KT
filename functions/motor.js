@@ -61,7 +61,7 @@ export const mensagemDeErro = (err) =>
 
 // Entende a mensagem, grava lançamentos, categorias, fixos e carteira, e guarda a conversa no histórico do app.
 // Devolve { texto, itens, criadas } com a resposta da Ora.
-export async function processar(db, uid, t, ai) {
+export async function processar(db, uid, t, ai, via = "whatsapp") {
   const u = db.collection("users").doc(uid);
   const [catsS, cartS, fixosS, metasS, invS, histS] = await Promise.all([
     u.collection("categorias").get(),
@@ -77,7 +77,7 @@ export async function processar(db, uid, t, ai) {
   const fixosAtuais = fixosS.data()?.lista || [];
   const inv = invS.docs.map((d) => d.data());
   const hist = histS.docs.map((d) => d.data()).reverse().map((m) => `${m.de === "eu" ? "Pessoa" : "Ora"}: ${m.texto}`).join("\n");
-  const salvar = (m) => u.collection("mensagens").add({ itens: [], criadas: [], via: "whatsapp", ...m, ts: Date.now() });
+  const salvar = (m) => u.collection("mensagens").add({ itens: [], criadas: [], via, ...m, ts: Date.now() });
   await salvar({ de: "eu", texto: t });
 
   try {

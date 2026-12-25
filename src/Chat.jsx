@@ -241,7 +241,7 @@ export default function Chat() {
           <div key={k} className={m.de === "eu" ? "flex justify-end" : "flex"}>
             <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${m.de === "eu" ? "bg-neon text-white" : "painel3d"}`}>
               <p>{m.texto}</p>
-              {m.via === "whatsapp" && <p className="mt-1 text-[10px] uppercase tracking-wider opacity-60">via WhatsApp</p>}
+              {m.via && <p className="mt-1 text-[10px] uppercase tracking-wider opacity-60">via {m.via === "whatsapp" ? "WhatsApp" : m.via === "muse" ? "Muse" : m.via}</p>}
               {m.criadas?.map((c) => <p key={c} className="mt-2 text-sm font-bold text-neon">Criada: {c}</p>)}
               {m.itens?.map((i, n) => (
                 <p key={n} className="mt-2 text-sm">

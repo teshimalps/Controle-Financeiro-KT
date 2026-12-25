@@ -13,6 +13,14 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid;
       allow read, update, delete: if false;
     }
+    // Chave pessoal da API para assistentes (Muse): o app guarda só o hash; o servidor confere. Dá para criar e apagar a própria
+    match /chavesApi/{hash} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'criadaEm'])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow read, update: if false;
+    }
     // Estes só o servidor (Admin) usa: ligação número → conta, mensagens já processadas e tentativas de vínculo
     match /whatsappLinks/{id} { allow read, write: if false; }
     match /whatsappMsgs/{id} { allow read, write: if false; }

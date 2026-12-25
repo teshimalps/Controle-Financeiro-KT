@@ -8,6 +8,8 @@ import { defineSecret } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 import { gerarComIA, mensagemDeErro, processar, textoWhatsApp } from "./motor.js";
 
+const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
+
 process.env.TZ = "America/Sao_Paulo"; // "hoje" e "ontem" no horário de Brasília
 
 initializeApp();
@@ -127,5 +129,30 @@ export const whatsapp = onRequest(
       }
     } catch (e) { console.error("[WhatsApp] falha geral:", e); }
     return res.sendStatus(200); // sempre 200: erros já foram respondidos à pessoa, e a Meta não precisa repetir
+  },
+);
+
+// API pessoal para outros assistentes (ex.: Muse, da Meta): recebe uma frase, registra como o chat do app e devolve JSON.
+//   POST  Authorization: Bearer ora_...   corpo: {"texto": "gastei 55 no mercado no pix"}
+// A chave é criada em Perfil > Assistentes. Só o hash dela fica no banco (chavesApi); ela vale só para a sua conta.
+export const registrar = onRequest(
+  { region: "southamerica-east1", secrets: [GEMINI], timeoutSeconds: 90, maxInstances: 5, memory: "512MiB" },
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    if (req.method !== "POST") return res.status(405).json({ ok: false, erro: "Use POST com o corpo {\"texto\": \"...\"}." });
+    const chave = (/^Bearer\s+(\S+)$/i.exec(req.get("authorization") || "") || [])[1];
+    if (!chave || chave.length < 20 || chave.length > 200) return res.status(401).json({ ok: false, erro: "Chave ausente ou inválida. Envie o cabeçalho Authorization: Bearer SUA_CHAVE." });
+    const dono = (await db.collection("chavesApi").doc(sha256(chave)).get()).data();
+    if (!dono?.uid) return res.status(401).json({ ok: false, erro: "Chave inválida ou revogada. Gere outra em Perfil > Assistentes no app." });
+    const texto = String(req.body?.texto ?? req.body?.text ?? req.body?.mensagem ?? "").trim();
+    if (!texto) return res.status(400).json({ ok: false, erro: "Envie o texto no campo \"texto\". Exemplo: {\"texto\": \"gastei 55 no mercado no pix\"}." });
+    if (texto.length > 1500) return res.status(400).json({ ok: false, erro: "Texto grande demais (máximo 1500 caracteres)." });
+    try {
+      const r = await processar(db, dono.uid, texto, new GoogleGenAI({ apiKey: GEMINI.value() }), "muse");
+      return res.status(200).json({ ok: true, resposta: textoWhatsApp(r), lancamentos: r.itens, categoriasCriadas: r.criadas });
+    } catch (e) {
+      console.error("[API] erro:", e);
+      return res.status(500).json({ ok: false, erro: mensagemDeErro(e) });
+    }
   },
 );
