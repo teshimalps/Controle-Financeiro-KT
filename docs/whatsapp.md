@@ -81,8 +81,8 @@ O Muse registra por você chamando a API `registrar` (mesmo motor do chat).
 1. `firebase deploy --only functions,firestore:rules` (a função `registrar` entra junto com as outras).
 2. Ao fim do deploy, o terminal mostra o endereço da `registrar`. Se for diferente de `https://southamerica-east1-controle-financeiro-kt.cloudfunctions.net/registrar`, ponha no `.env`: `VITE_API_REGISTRAR=https://...`
 3. `git pull`, `npm run build`, `firebase deploy --only hosting`.
-4. No app: **Perfil > Assistentes (Muse) > Gerar chave** e **Copiar instruções para o Muse**.
-5. Cole as instruções na conversa com o Muse (muse.ai ou no WhatsApp) e teste: "gastei 55 no mercado no pix".
+4. No app: **Perfil > Conectar ao Muse > Conectar ao Muse** (gera a conexão e já copia a mensagem).
+5. Cole a mensagem na conversa com o Muse (muse.ai ou no WhatsApp) e teste: "gastei 55 no mercado no pix".
 
 A chave aparece só uma vez (no banco fica apenas o hash). Perdeu ou vazou: **Revogar** ou gerar outra no Perfil.
 Se o Muse recusar chamar a API, peça a ele para "usar a API pública abaixo com o cabeçalho Authorization". Se ainda assim não chamar, o caminho alternativo é o WhatsApp da própria Ora.
